@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Collab Docs
 
-## Getting Started
+A lightweight collaborative document editor built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Tiptap**, and **Supabase**.
 
-First, run the development server:
+## Features
+
+- **User Switcher**: Toggle between seeded users (`user1` / `user2`) with persistence in `localStorage`.
+- **Document List**: View **My Documents** and **Shared with Me** with owner and last-updated info.
+- **Create & Rename**: Create new documents and rename them with empty-title validation.
+- **Rich Text Editor (Tiptap)**: Bold, Italic, Underline, Heading (H2), Bulleted List, and Numbered List, stored as `jsonb` in Supabase.
+- **Document Sharing**: Share a document with another user (with duplicate-share prevention).
+- **File Upload**: Import `.txt` or `.md` files into new documents.
+
+## Prerequisites
+
+- **Node.js** 20+
+- A **Supabase** project with the following tables:
+  - `users` (`id text primary key`, `name text`) — seeded with `user1` and `user2`
+  - `documents` (`id uuid primary key`, `title text`, `content jsonb`, `owner_id text`, `created_at timestamptz`, `updated_at timestamptz`)
+  - `shares` (`id uuid primary key`, `document_id uuid references documents`, `shared_with_user text`, `created_at timestamptz`)
+
+> Note: Since authentication is mocked with a user switcher for this prototype, make sure RLS is disabled (or permissive `anon` policies are added) on `users`, `documents`, and `shares`.
+
+## Local Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create `.env.local` in the project root with your Supabase credentials:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` — Start the Next.js development server
+- `npm run build` — Build for production
+- `npm run lint` — Run ESLint
+- `npm test` — Run the Vitest integration test (`__tests__/document.test.ts`)
 
-## Learn More
+## Deploying to Vercel
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repository to GitHub/GitLab/Bitbucket.
+2. Import the project in [Vercel](https://vercel.com).
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` under **Project Settings → Environment Variables**.
+4. Deploy.
